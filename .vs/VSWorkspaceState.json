@@ -2,8 +2,7 @@
   "ExpandedNodes": [
     "",
     "\\course01",
-    "\\course01\\bin",
-    "\\course01\\Variance"
+    "\\course01\\bin"
   ],
   "SelectedNode": "\\course01\\Program.cs",
   "PreviewInSolutionExplorer": false

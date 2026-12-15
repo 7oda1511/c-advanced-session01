@@ -1,12 +1,8 @@
 ﻿using System;
 using System.Linq;
-using course01.Caching;
-using course01.Collections;
 using course01.Constraints;
 using course01.Generics;
-using course01.InheritanceAndStatic;
 using course01.Interfaces;
-using course01.Variance;
 
 namespace course01
 {
@@ -14,54 +10,14 @@ namespace course01
     {
         static void Main(string[] args)
         {
-            #region Theoretical Notes - Generics, Constraints, Variance & Inheritance
+            #region Q1 - Generic Class & Why Generics
             /*
-            Q1 - Generic Class & Why Generics:
-            - A generic class defines type parameters (e.g., <T>) replaced by concrete types at instantiation.
-            - Why use generics:
-              1. Type safety: catches invalid types at compile time instead of runtime.
-              2. Code reusability: write logic once and reuse it across different types.
-              3. Performance: avoids boxing/unboxing on value types and extra casts on reference types.
-
-            Q3 - Multiple Type Parameters:
-            - Allows a class, struct, interface, or method to accept more than one type parameter (e.g., <TKey, TValue>).
-
-            Q4 - Generic Method:
-            - A method that declares its own type parameters independent of the containing class.
-
-            Q6 - Generic Interface:
-            - Defines a type-parameterized contract implemented by concrete classes or structs.
-
-            Q7 - Q12 - Generic Constraints:
-            - where T : struct -> Non-nullable value type (excluding Nullable<T>).
-            - where T : class -> Reference type.
-            - where T : new() -> Must have a public parameterless constructor (placed last in constraint list).
-            - where T : IInterface -> Must implement the specified interface.
-            - where T : BaseClass -> Must inherit from or be the specified base class.
-            - Multiple constraints -> Separate with commas for a single type parameter; repeat 'where' for additional type parameters.
-
-            Q13 - 'default' Keyword:
-            - Returns the default value of type T: null for reference/nullable types, 0 for numeric types,
-              false for bool, or zero-initialized members for structs.
-
-            Q15 - Covariance ('out'):
-            - Allows assigning a more derived type to a less derived type (e.g., Dog -> Animal).
-            - 'out' restricts T to output/return positions only.
-
-            Q16 - Contravariance ('in'):
-            - Allows assigning a less derived type to a more derived type (e.g., Animal -> Dog).
-            - 'in' restricts T to input/parameter positions only.
-
-            Q17 - Covariance vs Contravariance:
-            - Covariance ('out'): Derived -> Base, return/output position (e.g., IProducer<out T>).
-            - Contravariance ('in'): Base -> Derived, input/parameter position (e.g., IConsumer<in T>).
-
-            Q18 - Static Members in Generic Types:
-            - Each closed generic type (e.g., Counter<int>, Counter<string>) gets its own separate static fields and static constructor.
-
-            Q19 - Inheriting from a Generic Class:
-            - Can close the type argument (class IntList : BaseList<int>), forward T (class GenericList<T> : BaseList<T>),
-              or introduce additional type parameters.
+            A generic class takes one or more type parameters (like <T>) that get filled in
+            when creating an instance instead of locking the class to a single type up front.
+            Reasons to use generics:
+            - Type safety: catches wrong types at compile time rather than failing at runtime.
+            - Code reuse: avoids writing duplicate classes or methods for every data type.
+            - Performance: skips boxing/unboxing on value types and avoids extra type casts.
             */
             #endregion
 
@@ -73,74 +29,94 @@ namespace course01
             #endregion
 
             #region Q3 - Pair<TKey, TValue>
+            /*
+            Multiple type parameters let a type or method accept more than one type argument
+            separated by commas, such as <TKey, TValue> when pairing two related values.
+            */
             var pair = new Pair<int, string>(1, "ItemOne");
             Console.WriteLine($"{pair.Key}: {pair.Value}");
             #endregion
 
-            #region Q4 & Q5 - Swap<T> & FindMax<T>
+            #region Q4 - Swap<T>
+            /*
+            A generic method declares its own type parameter list on the method itself,
+            even if the enclosing class is not generic.
+            */
             int x = 10, y = 25;
             GenericMethods.Swap(ref x, ref y);
             Console.WriteLine($"x={x}, y={y}");
+            #endregion
+
+            #region Q5 - FindMax<T>
             Console.WriteLine($"Max={GenericMethods.FindMax(x, y)}");
             #endregion
 
             #region Q6 - IRepository<T>
+            /*
+            A generic interface defines a contract parameterized by <T> so implementing
+            types can enforce consistent operations across different entities.
+            */
             IRepository<Product> repo = new ProductRepository();
             repo.Add(new Product { Id = 1, Name = "Keyboard" });
             Console.WriteLine($"Count={repo.GetAll().Count()}");
             #endregion
 
-            #region Q7 - Q12 - Constraints
+            #region Q7 - Struct Constraint
+            /*
+            'where T : struct' restricts T to non-nullable value types (excluding Nullable<T>).
+            */
             var structBox = new StructContainer<int> { Value = 100 };
+            Console.WriteLine($"Q7 Struct: {structBox.Value}");
+            #endregion
+
+            #region Q8 - Class Constraint
+            /*
+            'where T : class' restricts T to reference types.
+            */
             var classBox = new ClassContainer<Animal> { Item = new Animal("Leo") };
+            Console.WriteLine($"Q8 Class: {classBox.Item?.Name}");
+            #endregion
+
+            #region Q9 - new() Constraint
+            /*
+            'where T : new()' requires T to have a public parameterless constructor so 'new T()' can be called.
+            */
             var factory = new Factory<Order>();
             var order = factory.Create();
+            Console.WriteLine($"Q9 new(): OrderId={order.Id}");
+            #endregion
+
+            #region Q10 - Interface Constraint
+            /*
+            'where T : IInterface' requires T to implement that interface so its members can be called.
+            */
             var printer = new Printer<Invoice>();
             printer.PrintItem(new Invoice { Code = "INV-01" });
+            #endregion
+
+            #region Q11 - Base Class Constraint
+            /*
+            'where T : BaseClass' requires T to be BaseClass or a type derived from it.
+            */
             PrintAnimalName(new Dog("Rex"));
+            #endregion
+
+            #region Q12 - Multiple Constraints
+            /*
+            Multiple constraints on one type parameter are separated by commas (with 'new()' last),
+            and extra 'where' clauses are added for each additional type parameter.
+            */
             var service = new Service<Customer>();
             var customer = service.Build();
-            Console.WriteLine($"{structBox.Value}, {classBox.Item?.Name}, {order.Id}, {customer.Active}");
+            Console.WriteLine($"Q12 Multiple: Active={customer.Active}");
             #endregion
 
-            #region Q13 & Q14 - default & SafeList<T>
-            var safeList = new SafeList<string>();
-            safeList.Add("A");
-            Console.WriteLine(safeList.Get(0) ?? "default");
-            Console.WriteLine(safeList.Get(99) ?? "default");
-            #endregion
-
-            #region Q15 - Q17 - Covariance & Contravariance
-            IProducer<Dog> dogProducer = new DogProducer();
-            IProducer<Animal> animalProducer = dogProducer;
-            Console.WriteLine(animalProducer.Produce().Name);
-
-            IConsumer<Animal> animalConsumer = new AnimalConsumer();
-            IConsumer<Dog> dogConsumer = animalConsumer;
-            dogConsumer.Consume(new Dog("Max"));
-            #endregion
-
-            #region Q18 & Q19 - Static Members & Generic Inheritance
-            Counter<int>.Count = 5;
-            Counter<string>.Count = 10;
-            Console.WriteLine($"int={Counter<int>.Count}, string={Counter<string>.Count}");
-
-            var numbers = new IntList();
-            numbers.Add(7);
-            Console.WriteLine($"IntList count={numbers.Count}");
-            #endregion
-
-            #region Q20 - Cache<TKey, TValue>
-            var cache = new Cache<string, string>();
-            cache.Add("key1", "value1", TimeSpan.FromSeconds(10));
-            Console.WriteLine($"Contains={cache.Contains("key1")}, Get={cache.Get("key1")}");
-            cache.Remove("key1");
-            #endregion
+            Console.ReadKey();
         }
 
         static void PrintAnimalName<T>(T animal) where T : Animal
         {
-            Console.WriteLine(animal.Name);
+            Console.WriteLine($"Q11 BaseClass: {animal.Name}");
         }
     }
 }
